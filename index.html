@@ -10,23 +10,19 @@
     <link rel="stylesheet" href="css/owl.carousel.min.css" />
     <link rel="stylesheet" href="css/lightbox.min.css" />
     <link rel="stylesheet" href="css/styles.css" />
-    <link rel="stylesheet" href="css/pacman.css" />
+    <link rel="stylesheet" href="css/bulb-game.css" />
 </head>
 <body >
     <div style="position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 36px);">
-        <button id="pacman-launcher" type="button" aria-label="Play mini Pac-Man">● Play Pac-Man</button>
+        <button id="bulb-launcher" type="button" aria-label="Open lightbulb game">💡 Play</button>
         <a href="privacy-policy.html" style="padding:11px 17px;border-radius:999px;background:#111827;color:#ffffff;border:1px solid #78a7ff;text-decoration:none;font:600 14px Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);">Way Point Privacy Policy</a>
         <a href="delete-account.html" style="padding:11px 17px;border-radius:999px;background:#111827;color:#ffffff;border:1px solid #ffcf70;text-decoration:none;font:600 14px Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);">Delete Way Point Account</a>
     </div>
 
-    <div id="pacman-overlay" role="dialog" aria-modal="true" aria-label="Mini Pac-Man game">
-      <div id="pacman-card">
-        <div id="pacman-top"><div id="pacman-title">MINI PAC-MAN</div><button id="pacman-close" aria-label="Close game">×</button></div>
-        <div id="pacman-hud"><span>Score: <b id="pacman-score">0</b></span><span>Lives: <b id="pacman-lives">3</b></span></div>
-        <div id="pacman-wrap"><canvas id="pacman-canvas" width="456" height="528"></canvas><div id="pacman-message"></div></div>
-        <div id="pacman-controls"><button id="pac-up">↑</button><button id="pac-left">←</button><button id="pac-down">↓</button><button id="pac-right">→</button></div>
-        <div id="pacman-footer"><span>Arrow keys / WASD</span><button id="pacman-restart">Restart</button></div>
-      </div>
+    <div id="bulb-overlay" role="dialog" aria-modal="true" aria-label="Lightbulb movement prototype">
+      <canvas id="bulb-canvas"></canvas>
+      <button id="bulb-close" aria-label="Close game">×</button>
+      <div id="bulb-help">WASD / arrow keys to move · Esc to close</div>
     </div>
 
     <div id="main-thing" class="w-75 h-75 bg-light">
@@ -85,6 +81,6 @@
     <script src="js/waypoints.min.js"></script>
     <script src="js/counterup.min.js"></script>
     <script src="js/scripts.js"></script>
-    <script src="js/pacman.js"></script>
+    <script src="js/bulb-game.js"></script>
 </body>
 </html>
