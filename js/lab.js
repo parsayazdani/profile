@@ -58,7 +58,7 @@ const camTarget = new THREE.Vector3(0, 1.1, 0);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.18, 0.95);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.05, 0.97);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -534,9 +534,9 @@ function wallMenu(side, items, yTop, x, z) {
   items.forEach((item, i) => {
     const tex = canvasTex(512, 200, (g, w, h) => {
       g.fillStyle = 'rgba(20,34,40,.92)'; rrect(g, 8, 8, w - 16, h - 16, 34); g.fill();
-      g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.shadowColor = '#ffffff'; g.shadowBlur = 14;
+      g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.shadowColor = '#ffffff'; g.shadowBlur = 5;
       rrect(g, 10, 10, w - 20, h - 20, 32); g.stroke();
-      g.shadowBlur = 8; g.fillStyle = '#ffffff';
+      g.shadowBlur = 0; g.fillStyle = '#ffffff';
       g.font = `600 58px ${FONT}`; g.textBaseline = 'middle'; setSpacing(g, 2);
       g.fillText(item.label, 150, h / 2 + 3);
       // icon
@@ -569,6 +569,58 @@ wallMenu(1, [
   { label: 'CONTACT', icon: 'user', color: 0xd9e6ff },
   { label: 'ABOUT', icon: 'info', color: 0xd9e6ff },
 ], 2.4, 5.05, -2.2);
+
+/* ================================================================== corners: tanks, cabinets, pipes */
+const tankBubbles = [];
+const bubbleGeo = new THREE.SphereGeometry(1, 10, 8);
+const bubbleMat = new THREE.MeshBasicMaterial({ color: glow(0xe6fbff, 1.6), toneMapped: false });
+[-1, 1].forEach((s) => {
+  const col = s < 0 ? CYAN : PURPLE;
+  const T = { x: s * 5.35, z: -3.2, r: 0.42, h: 2.9 };
+  // glowing specimen tank
+  cyl(T.r + 0.07, T.r + 0.1, 0.22, mMetal, T.x, 0.11, T.z);
+  cyl(T.r + 0.09, T.r + 0.06, 0.16, mMetal, T.x, 0.22 + T.h + 0.08, T.z);
+  mesh(new THREE.CylinderGeometry(T.r, T.r, T.h, 40, 1, true), mGlass, T.x, 0.22 + T.h / 2, T.z, scene, { cast: false });
+  mesh(new THREE.CylinderGeometry(T.r * 0.96, T.r * 0.96, T.h * 0.93, 40),
+    new THREE.MeshBasicMaterial({ color: glow(col, 0.7), transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }),
+    T.x, 0.22 + (T.h * 0.93) / 2, T.z, scene, { cast: false, receive: false });
+  [0.95, 2.1].forEach((y) => {
+    const r = mesh(new THREE.TorusGeometry(T.r + 0.012, 0.016, 8, 48), neonMat(col, 1.8), T.x, y, T.z, scene, { cast: false });
+    r.rotation.x = Math.PI / 2;
+  });
+  cyl(0.06, 0.06, ROOM.h - (T.h + 0.38), mDark, T.x, (ROOM.h + T.h + 0.38) / 2, T.z, scene, 16);
+  for (let i = 0; i < 22; i++) {
+    const b = mesh(bubbleGeo, bubbleMat, T.x, rand(0.3, T.h), T.z, scene, { cast: false, receive: false });
+    b.scale.setScalar(rand(0.012, 0.03));
+    b.userData = { T, a: rand(0, Math.PI * 2), rr: rand(0, T.r * 0.8), sp: rand(0.25, 0.7), wob: rand(0, 6) };
+    tankBubbles.push(b);
+  }
+  const tl = new THREE.PointLight(col, 4, 5, 2);
+  tl.position.set(T.x - s * 0.8, 1.6, T.z + 0.3);
+  scene.add(tl);
+
+  // low storage cabinet in the back corner, with glowing handles and glassware on top
+  rbox(0.7, 0.95, 1.25, 0.04, mPanel, s * 5.6, 0.475, -1.85);
+  [-2.15, -1.55].forEach((z) => neonBar(0.4, col, 1.6, s * 5.235, 0.72, z, 'z', 0.02));
+  box(0.01, 0.8, 0.01, mDark, s * 5.245, 0.48, -1.85);
+  flask(s * 5.6, 0.95, -2.05, col, 0.75);
+  flask(s * 5.55, 0.95, -1.65, s < 0 ? 0xff5fd8 : 0x3ff0d0, 0.55);
+
+  // pipes running along the top of the side wall
+  [[3.42, mMetal], [3.6, mDark], [3.78, mMetal]].forEach(([y, m]) => {
+    const pipe = mesh(new THREE.CylinderGeometry(0.045, 0.045, ROOM.front - ROOM.back, 16), m, s * (ROOM.w / 2 - 0.12), y, (ROOM.front + ROOM.back) / 2, scene, { cast: false });
+    pipe.rotation.x = Math.PI / 2;
+  });
+  for (let z = ROOM.back + 0.8; z < ROOM.front; z += 1.8) box(0.12, 0.5, 0.06, mDark, s * (ROOM.w / 2 - 0.08), 3.6, z);
+  // small wall vent above the menus
+  const vent = canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = '#1a2228'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#0a0e11';
+    for (let y = 14; y < h - 10; y += 16) g.fillRect(12, y, w - 24, 8);
+  });
+  const v = mesh(new THREE.PlaneGeometry(1.0, 0.5), new THREE.MeshStandardMaterial({ map: vent, roughness: 0.6, metalness: 0.5 }), s * (ROOM.w / 2 - 0.02), 3.05, -2.9, scene, { cast: false });
+  v.rotation.y = -s * Math.PI / 2;
+});
 
 /* ================================================================== chair + person */
 const SEAT = { x: 0, z: 0.1 };
@@ -730,12 +782,12 @@ const floorButtons = [
     const grd = g.createLinearGradient(0, 0, 0, h);
     grd.addColorStop(0, 'rgba(255,255,255,.16)'); grd.addColorStop(1, 'rgba(255,255,255,.07)');
     g.fillStyle = grd; rrect(g, 24, 24, w - 48, h - 48, (h - 48) / 2); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 14; g.shadowColor = '#fff'; g.shadowBlur = 26;
+    g.strokeStyle = '#fff'; g.lineWidth = 14; g.shadowColor = '#fff'; g.shadowBlur = 8;
     rrect(g, 24, 24, w - 48, h - 48, (h - 48) / 2); g.stroke();
     g.shadowBlur = 6; g.stroke();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `${opt.italic ? 'italic ' : ''}600 96px ${FONT}`; setSpacing(g, 26);
-    g.shadowBlur = 18; g.fillText(opt.label, w / 2 + 13, h / 2 + 4);
+    g.shadowBlur = 4; g.fillText(opt.label, w / 2 + 13, h / 2 + 4);
     g.shadowBlur = 0; g.fillText(opt.label, w / 2 + 13, h / 2 + 4);
   });
   const base = glow(opt.color, 1.45);
@@ -976,6 +1028,14 @@ renderer.setAnimationLoop(() => {
   orb.position.y = 0.98 + Math.sin(t * 1.6) * 0.012;
   orbLight.intensity = 0.8 + Math.sin(t * 3) * 0.15;
   orbWire.rotation.y += dt * 0.5;
+  for (const b of tankBubbles) {
+    const u = b.userData;
+    b.position.y += u.sp * dt;
+    if (b.position.y > 0.22 + u.T.h * 0.93) b.position.y = 0.3;
+    const ang = u.a + Math.sin(t * 2 + u.wob) * 0.3;
+    b.position.x = u.T.x + Math.cos(ang) * u.rr;
+    b.position.z = u.T.z + Math.sin(ang) * u.rr;
+  }
   cubeWire.rotation.y += dt * 0.6;
   cubeWire.rotation.x += dt * 0.25;
   deskHolo.rotation.y += dt * 0.9;
