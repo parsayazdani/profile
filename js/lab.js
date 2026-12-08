@@ -362,11 +362,19 @@ const codeScreen = canvasTex(1024, 512, (g, w, h) => {
   }
   drawWireCube(g, 810, 270, 95, '#7fe6ff', 2);
 });
+const waveScreen = canvasTex(512, 420, (g, w, h) => {
+  g.fillStyle = SCREEN_BG; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(90,200,220,.12)'; g.lineWidth = 1;
+  for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 50); g.lineTo(x, h - 30); g.stroke(); }
+  for (let y = 50; y < h - 20; y += 32) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke(); }
+  g.fillStyle = '#56e8ff'; g.fillRect(20, 18, 60, 8); g.fillStyle = '#88a4b3'; g.fillRect(90, 18, 40, 8);
+  drawWaves(g, 20, 120, w - 40, h - 160, ['#3fe6e0', '#2bb5c7', '#8ff3ff']);
+});
+
 const blankScreen = canvasTex(64, 64, (g, w, h) => { g.fillStyle = SCREEN_BG; g.fillRect(0, 0, w, h); });
-const SCREEN_MENU = { w: 1.3, h: 1.1, x: -2.3, y: 2.35, z: ROOM.back + 0.22 };
 const SCREEN_PROGRESS = { w: 1.75, h: 1.3, x: 2.5, y: 2.35, z: ROOM.back + 0.22 };
 screen(3.0, 1.55, codeScreen, 0, 2.05, ROOM.back + 0.22);
-screen(SCREEN_MENU.w, SCREEN_MENU.h, blankScreen, SCREEN_MENU.x, SCREEN_MENU.y, SCREEN_MENU.z);
+screen(1.25, 1.0, waveScreen, -2.3, 2.35, ROOM.back + 0.22);
 screen(SCREEN_PROGRESS.w, SCREEN_PROGRESS.h, blankScreen, SCREEN_PROGRESS.x, SCREEN_PROGRESS.y, SCREEN_PROGRESS.z);
 
 /* ================================================================== HTML on the screens */
@@ -395,16 +403,6 @@ function htmlScreen(spec, el, pxW) {
 }
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-
-// left screen: menu
-const menuEl = el('div', 'scr scr-menu');
-menuEl.append(el('div', 'scr-title', 'MENU'));
-const projBtn = el('a', 'scr-btn', 'PROJECTS');
-projBtn.href = CONFIG.github; projBtn.target = '_blank'; projBtn.rel = 'noopener';
-const contactBtn = el('button', 'scr-btn pink', 'CONTACT'); // does nothing for now
-contactBtn.type = 'button';
-menuEl.append(projBtn, contactBtn, el('div', 'scr-foot', 'github.com/parsayazdani'));
-htmlScreen(SCREEN_MENU, menuEl, 340);
 
 // right screen: progress list, read from progress.txt
 const progEl = el('div', 'scr scr-progress');
@@ -621,16 +619,9 @@ function wallMenu(side, items, yTop, x, z) {
     menuItems.push({ mesh: m, base: mat.color.clone(), href: item.href, hover: 0, flash: 0 });
   });
 }
-wallMenu(-1, [
-  { label: 'HOME', icon: 'home', color: CYAN },
-  { label: 'PROJECTS', icon: 'box', color: CYAN, href: CONFIG.github },
-  { label: 'THE LAB', icon: 'flask', color: CYAN },
-  { label: 'SETTINGS', icon: 'gear', color: CYAN },
-], 2.75, -5.05, -2.2);
-wallMenu(1, [
-  { label: 'CONTACT', icon: 'user', color: 0xd9e6ff },
-  { label: 'ABOUT', icon: 'info', color: 0xd9e6ff },
-], 2.4, 5.05, -2.2);
+wallMenu(-1, [{ label: 'PROJECTS', icon: 'box', color: CYAN, href: CONFIG.github }], 2.15, -5.05, -2.2);
+wallMenu(1, [{ label: 'CONTACT', icon: 'user', color: 0xd46bff }], 2.15, 5.05, -2.2); // does nothing for now
+menuItems.forEach((m) => m.mesh.scale.setScalar(1.45));
 
 /* ================================================================== corners: tanks, cabinets, pipes */
 const tankBubbles = [];
