@@ -252,7 +252,8 @@ const sideWallMat = new THREE.MeshStandardMaterial({ map: wallPanelTex((ROOM.fro
 mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.h), backWallMat, 0, ROOM.h / 2, ROOM.back, scene, { cast: false });
 
 // trims: baseboards, ceiling cornice with a soft cove light, corner pillars
-const mTrim = new THREE.MeshStandardMaterial({ color: 0x1a2229, roughness: 0.4, metalness: 0.6 });
+const mTrim = new THREE.MeshStandardMaterial({ color: 0x7d8890, roughness: 0.5, metalness: 0.2 });
+const mPipe = new THREE.MeshStandardMaterial({ color: 0xa3adb4, roughness: 0.35, metalness: 0.25 });
 box(ROOM.w, 0.14, 0.06, mTrim, 0, 0.07, ROOM.back + 0.03);
 box(ROOM.w, 0.16, 0.22, mTrim, 0, ROOM.h - 0.08, ROOM.back + 0.11);
 neonBar(ROOM.w - 0.8, 0xbff4ff, 0.9, 0, ROOM.h - 0.18, ROOM.back + 0.23, 'x', 0.02);
@@ -577,18 +578,18 @@ const bubbleMat = new THREE.MeshBasicMaterial({ color: glow(0xe6fbff, 1.6), tone
 [-1, 1].forEach((s) => {
   const col = s < 0 ? CYAN : PURPLE;
   // low storage cabinet in the back corner, with glowing handles and glassware on top
-  rbox(0.7, 0.95, 1.25, 0.04, mPanel, s * 5.6, 0.475, -1.85);
+  rbox(0.7, 0.95, 1.25, 0.04, mTrim, s * 5.6, 0.475, -1.85);
   [-2.15, -1.55].forEach((z) => neonBar(0.4, col, 1.6, s * 5.235, 0.72, z, 'z', 0.02));
   box(0.01, 0.8, 0.01, mDark, s * 5.245, 0.48, -1.85);
   flask(s * 5.6, 0.95, -2.05, col, 0.75);
   flask(s * 5.55, 0.95, -1.65, s < 0 ? 0xff5fd8 : 0x3ff0d0, 0.55);
 
   // pipes running along the top of the side wall
-  [[3.42, mMetal], [3.6, mDark], [3.78, mMetal]].forEach(([y, m]) => {
+  [[3.42, mPipe], [3.6, mTrim], [3.78, mPipe]].forEach(([y, m]) => {
     const pipe = mesh(new THREE.CylinderGeometry(0.045, 0.045, ROOM.front - ROOM.back, 16), m, s * (ROOM.w / 2 - 0.12), y, (ROOM.front + ROOM.back) / 2, scene, { cast: false });
     pipe.rotation.x = Math.PI / 2;
   });
-  for (let z = ROOM.back + 0.8; z < ROOM.front; z += 1.8) box(0.12, 0.5, 0.06, mDark, s * (ROOM.w / 2 - 0.08), 3.6, z);
+  for (let z = ROOM.back + 0.8; z < ROOM.front; z += 1.8) box(0.12, 0.5, 0.06, mTrim, s * (ROOM.w / 2 - 0.08), 3.6, z);
   // small wall vent above the menus
   const vent = canvasTex(256, 128, (g, w, h) => {
     g.fillStyle = '#1a2228'; g.fillRect(0, 0, w, h);
