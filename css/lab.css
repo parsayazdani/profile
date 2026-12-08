@@ -56,3 +56,60 @@ body.no-webgl #lab-nav a {
   #corner-links { right: 10px; bottom: 10px; gap: 6px; }
   .corner-link, #bulb-launcher { padding: 8px 12px !important; font-size: 12px !important; }
 }
+
+/* ---------- HTML on the wall screens (CSS3D) ---------- */
+#lab-css { position: absolute; inset: 0; pointer-events: none; }
+.scr {
+  pointer-events: auto; box-sizing: border-box; overflow: hidden; cursor: zoom-in;
+  display: flex; flex-direction: column; padding: 16px 18px;
+  background: #061419; color: #d9fbff;
+  font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+}
+.scr.focused { cursor: auto; }
+.scr-title {
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; font-size: 15px; letter-spacing: .3em; color: #6ff3ec;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #12424a;
+}
+.scr-count { font-size: 12px; letter-spacing: .1em; color: #7fa9b0; }
+
+.scr-menu { gap: 14px; }
+.scr-btn {
+  display: block; text-align: center; text-decoration: none; cursor: pointer;
+  font: italic 600 20px "Montserrat", "Segoe UI", Arial, sans-serif; letter-spacing: .28em;
+  color: #e9ffff; background: rgba(63,230,224,.08);
+  border: 2px solid #3fe6e0; border-radius: 999px; padding: 12px 10px;
+  box-shadow: 0 0 10px rgba(63,230,224,.35), inset 0 0 8px rgba(63,230,224,.15);
+  transition: background .2s, box-shadow .2s, transform .2s;
+}
+.scr-btn.pink { font-style: normal; border-color: #d46bff; background: rgba(212,107,255,.08); box-shadow: 0 0 10px rgba(212,107,255,.35), inset 0 0 8px rgba(212,107,255,.15); }
+.scr.focused .scr-btn:hover { background: rgba(63,230,224,.22); transform: translateY(-1px); }
+.scr.focused .scr-btn.pink:hover { background: rgba(212,107,255,.22); }
+.scr-foot { margin-top: auto; font-size: 11px; letter-spacing: .12em; color: #5d8a92; text-align: center; }
+
+.prog-list {
+  list-style: none; margin: 0; padding: 0 6px 0 0; flex: 1; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: #3fe6e0 #0b2229;
+}
+.prog-list::-webkit-scrollbar { width: 6px; }
+.prog-list::-webkit-scrollbar-track { background: #0b2229; border-radius: 3px; }
+.prog-list::-webkit-scrollbar-thumb { background: #3fe6e0; border-radius: 3px; }
+.prog-item { padding: 10px 0 12px; border-bottom: 1px solid #0f3138; }
+.prog-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.prog-name { font-weight: 600; font-size: 16px; color: #effeff; }
+.prog-pct { font-weight: 600; font-size: 15px; color: #6ff3ec; }
+.prog-bar { height: 8px; margin-top: 8px; border-radius: 4px; background: #11323a; overflow: hidden; }
+.prog-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #2bb5c7, #3fe6e0); box-shadow: 0 0 8px #3fe6e0; }
+.prog-item.done .prog-bar i { background: linear-gradient(90deg, #9b6bff, #d46bff); box-shadow: 0 0 8px #d46bff; }
+.prog-item.done .prog-pct { color: #e3a6ff; }
+.prog-note { margin-top: 6px; font-size: 12px; letter-spacing: .05em; color: #7fa9b0; }
+.prog-empty { color: #7fa9b0; font-size: 14px; padding-top: 8px; }
+
+#lab-back {
+  position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 9999;
+  padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  background: #0b1b21e6; color: #e9ffff; border: 1px solid #3fe6e0;
+  font: 600 14px "Montserrat", "Segoe UI", Arial, sans-serif; letter-spacing: .06em;
+  box-shadow: 0 0 14px rgba(63,230,224,.35);
+}
+#lab-back[hidden] { display: none; }

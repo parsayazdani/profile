@@ -1,0 +1,10 @@
+# ─────────────────────────────────────────────────────────────
+#  MY PROGRESS — shown on the right-hand screen in the lab
+#
+#  One item per line:   Name | percent | note (optional)
+#  - Change a number, add a line, or delete a line, then save.
+#  - Lines starting with # are ignored.
+#  - 100 turns the bar purple (done).
+# ─────────────────────────────────────────────────────────────
+
+Grand Maps | 40 | Coding

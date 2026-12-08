@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
 /* ================================================================== config */
 const CONFIG = {
@@ -61,6 +62,13 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.05, 0.97);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+
+// Real HTML (crisp text, scrolling, links) placed on the wall screens
+const cssScene = new THREE.Scene();
+const cssRenderer = new CSS3DRenderer();
+cssRenderer.setSize(innerWidth, innerHeight);
+cssRenderer.domElement.id = 'lab-css';
+container.appendChild(cssRenderer.domElement);
 
 /* ================================================================== helpers */
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -354,36 +362,89 @@ const codeScreen = canvasTex(1024, 512, (g, w, h) => {
   }
   drawWireCube(g, 810, 270, 95, '#7fe6ff', 2);
 });
-const waveScreen = canvasTex(512, 420, (g, w, h) => {
-  g.fillStyle = SCREEN_BG; g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(90,200,220,.12)'; g.lineWidth = 1;
-  for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 50); g.lineTo(x, h - 30); g.stroke(); }
-  for (let y = 50; y < h - 20; y += 32) { g.beginPath(); g.moveTo(16, y); g.lineTo(w - 16, y); g.stroke(); }
-  g.fillStyle = '#56e8ff'; g.fillRect(20, 18, 60, 8); g.fillStyle = '#88a4b3'; g.fillRect(90, 18, 40, 8);
-  drawWaves(g, 20, 120, w - 40, h - 160, ['#3fe6e0', '#2bb5c7', '#8ff3ff']);
-});
-const dashScreen = canvasTex(640, 420, (g, w, h) => {
-  g.fillStyle = SCREEN_BG; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#88a4b3'; g.fillRect(24, 22, 90, 8);
-  const cx = 150, cy = 215, r = 92;
-  g.lineWidth = 18; g.strokeStyle = '#123038'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  g.strokeStyle = '#3fe6e0'; g.shadowColor = '#3fe6e0'; g.shadowBlur = 16; g.lineCap = 'round';
-  g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.72); g.stroke();
-  g.shadowBlur = 0; g.fillStyle = '#e9ffff'; g.font = `600 52px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('72%', cx, cy + 2);
-  [0.8, 0.55, 0.7, 0.4].forEach((f, i) => {
-    const y = 120 + i * 60;
-    g.fillStyle = '#123038'; rrect(g, 300, y, 300, 14, 7); g.fill();
-    g.fillStyle = i % 2 ? '#8ff3ff' : '#3fe6e0'; rrect(g, 300, y, 300 * f, 14, 7); g.fill();
-  });
-  [0, 1, 2].forEach((i) => { g.fillStyle = i === 0 ? '#3fe6e0' : '#2a4a52'; g.beginPath(); g.arc(60 + i * 26, 370, 7, 0, 7); g.fill(); });
-});
+const blankScreen = canvasTex(64, 64, (g, w, h) => { g.fillStyle = SCREEN_BG; g.fillRect(0, 0, w, h); });
+const SCREEN_MENU = { w: 1.3, h: 1.1, x: -2.3, y: 2.35, z: ROOM.back + 0.22 };
+const SCREEN_PROGRESS = { w: 1.75, h: 1.3, x: 2.5, y: 2.35, z: ROOM.back + 0.22 };
+screen(3.0, 1.55, codeScreen, 0, 2.05, ROOM.back + 0.22);
+screen(SCREEN_MENU.w, SCREEN_MENU.h, blankScreen, SCREEN_MENU.x, SCREEN_MENU.y, SCREEN_MENU.z);
+screen(SCREEN_PROGRESS.w, SCREEN_PROGRESS.h, blankScreen, SCREEN_PROGRESS.x, SCREEN_PROGRESS.y, SCREEN_PROGRESS.z);
 
-const screens = [
-  screen(3.0, 1.55, codeScreen, 0, 2.05, ROOM.back + 0.22),
-  screen(1.25, 1.0, waveScreen, -2.3, 2.35, ROOM.back + 0.22),
-  screen(1.6, 1.0, dashScreen, 2.55, 2.35, ROOM.back + 0.22),
-];
+/* ================================================================== HTML on the screens */
+const htmlScreens = [];
+function htmlScreen(spec, el, pxW) {
+  const pxH = Math.round(pxW * spec.h / spec.w);
+  el.style.width = `${pxW}px`;
+  el.style.height = `${pxH}px`;
+  const obj = new CSS3DObject(el);
+  obj.position.set(spec.x, spec.y, spec.z + 0.056);
+  obj.scale.setScalar(spec.w / pxW);
+  cssScene.add(obj);
+  const entry = { spec, el, focused: false };
+  // first press on a screen zooms in (on press, not click: the camera drifts with the mouse,
+  // so the screen can slide between press and release); once zoomed, its buttons work normally
+  let swallow = 0;
+  el.addEventListener('pointerdown', () => {
+    if (focus !== entry) { focusOn(entry); swallow = performance.now(); }
+  }, true);
+  el.addEventListener('click', (e) => {
+    if (performance.now() - swallow < 600) { e.preventDefault(); e.stopPropagation(); }
+    swallow = 0;
+  }, true);
+  htmlScreens.push(entry);
+  return entry;
+}
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+// left screen: menu
+const menuEl = el('div', 'scr scr-menu');
+menuEl.append(el('div', 'scr-title', 'MENU'));
+const projBtn = el('a', 'scr-btn', 'PROJECTS');
+projBtn.href = CONFIG.github; projBtn.target = '_blank'; projBtn.rel = 'noopener';
+const contactBtn = el('button', 'scr-btn pink', 'CONTACT'); // does nothing for now
+contactBtn.type = 'button';
+menuEl.append(projBtn, contactBtn, el('div', 'scr-foot', 'github.com/parsayazdani'));
+htmlScreen(SCREEN_MENU, menuEl, 340);
+
+// right screen: progress list, read from progress.txt
+const progEl = el('div', 'scr scr-progress');
+const progHead = el('div', 'scr-title', 'PROGRESS');
+const progCount = el('span', 'scr-count');
+progHead.append(progCount);
+const progList = el('ul', 'prog-list');
+progEl.append(progHead, progList);
+htmlScreen(SCREEN_PROGRESS, progEl, 460);
+
+function renderProgress(text) {
+  const items = text.split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((l) => {
+      const [name, pct, ...rest] = l.split('|').map((x) => x.trim());
+      return { name, pct: Math.max(0, Math.min(100, parseFloat(pct) || 0)), note: rest.join(' | ') };
+    })
+    .filter((it) => it.name);
+  progList.replaceChildren();
+  progCount.textContent = items.length ? `${items.length}` : '';
+  if (!items.length) { progList.append(el('li', 'prog-empty', 'Add lines to progress.txt')); return; }
+  for (const it of items) {
+    const li = el('li', 'prog-item');
+    const row = el('div', 'prog-row');
+    row.append(el('span', 'prog-name', it.name), el('span', 'prog-pct', `${Math.round(it.pct)}%`));
+    const bar = el('div', 'prog-bar');
+    const fill = el('i');
+    fill.style.width = `${it.pct}%`;
+    if (it.pct >= 100) li.classList.add('done');
+    bar.append(fill);
+    li.append(row, bar);
+    if (it.note) li.append(el('div', 'prog-note', it.note));
+    progList.append(li);
+  }
+}
+fetch('progress.txt', { cache: 'no-store' })
+  .then((r) => (r.ok ? r.text() : ''))
+  .catch(() => '')
+  .then(renderProgress);
 
 /* ================================================================== desk */
 const DESK = { z: ROOM.back + 0.65, top: 0.94, w: 10.2, d: 0.95 };
@@ -751,46 +812,6 @@ scene.add(front);
   scene.add(l);
 });
 
-/* ================================================================== floor buttons */
-const floorButtons = [
-  { label: 'PROJECTS', italic: true, color: CYAN, href: CONFIG.github },
-  { label: 'CONTACT', italic: false, color: 0xd46bff, href: null }, // does nothing for now
-].map((opt) => {
-  const tex = canvasTex(1024, 300, (g, w, h) => {
-    const grd = g.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, 'rgba(255,255,255,.16)'); grd.addColorStop(1, 'rgba(255,255,255,.07)');
-    g.fillStyle = grd; rrect(g, 24, 24, w - 48, h - 48, (h - 48) / 2); g.fill();
-    g.strokeStyle = '#fff'; g.lineWidth = 14; g.shadowColor = '#fff'; g.shadowBlur = 8;
-    rrect(g, 24, 24, w - 48, h - 48, (h - 48) / 2); g.stroke();
-    g.shadowBlur = 6; g.stroke();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `${opt.italic ? 'italic ' : ''}600 96px ${FONT}`; setSpacing(g, 26);
-    g.shadowBlur = 4; g.fillText(opt.label, w / 2 + 13, h / 2 + 4);
-    g.shadowBlur = 0; g.fillText(opt.label, w / 2 + 13, h / 2 + 4);
-  });
-  const base = glow(opt.color, 1.45);
-  const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.95, 0.57),
-    new THREE.MeshBasicMaterial({ map: tex, color: base.clone(), transparent: true, depthWrite: false, toneMapped: false, fog: false }),
-  );
-  m.rotation.x = -Math.PI / 2 + 0.38;
-  m.position.y = 0.11;
-  m.renderOrder = 2;
-  const pad = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.8, 1.3),
-    new THREE.MeshBasicMaterial({ map: radialTex('rgba(255,255,255,.8)'), color: glow(opt.color, 0.55), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-  );
-  pad.rotation.x = -Math.PI / 2;
-  pad.position.y = 0.01;
-  pad.renderOrder = 1;
-  const light = new THREE.PointLight(opt.color, 0.7, 2.5, 2);
-  light.position.y = 0.4;
-  const group = new THREE.Group();
-  group.add(pad, m, light);
-  scene.add(group);
-  return { opt, group, mesh: m, pad, light, base, hover: 0, flash: 0, href: opt.href };
-});
-
 /* ================================================================== ground fog */
 const fogShared = { uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(99, 99) }, uStir: { value: 0 } };
 const fogVert = /* glsl */`
@@ -878,28 +899,22 @@ scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({
 function layout() {
   const a = innerWidth / innerHeight;
   camera.aspect = a;
-  const [p, c] = floorButtons;
   if (a < 0.8) { // phones / portrait
     camera.fov = 60;
     camBase.set(0, 1.5, 8.6);
     camTarget.set(0, 0.55, 0);
-    p.group.position.set(0, 0, 2.7);
-    c.group.position.set(0, 0, 4.2);
-    floorButtons.forEach((b) => b.group.scale.setScalar(0.95));
   } else {
     // keep the back wall filling the frame on any widescreen ratio
     const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(20)) * 1.78);
     camera.fov = a >= 1.78 ? 40 : Math.min(52, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hfov / 2) / a)));
     camBase.set(0, 1.1, 7.1);
     camTarget.set(0, 1.1, 0);
-    p.group.position.set(-1.12, 0, 2.8);
-    c.group.position.set(1.12, 0, 2.8);
-    floorButtons.forEach((b) => b.group.scale.setScalar(1));
   }
   floorTop.material.opacity = a < 0.8 ? 0.95 : 0.88; // softer mirror on tall phone screens
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
+  cssRenderer.setSize(innerWidth, innerHeight);
   bloom.setSize(innerWidth, innerHeight);
   const k = DPR * (isMobile ? 0.4 : 0.6);
   floorMirror.getRenderTarget().setSize(Math.round(innerWidth * k), Math.round(innerHeight * k));
@@ -913,7 +928,7 @@ const ndc = new THREE.Vector2();
 const pointer = { x: 0, y: 0 };
 const fogHitPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.3);
 const fogHit = new THREE.Vector3();
-const clickables = [...floorButtons, ...menuItems];
+const clickables = [...menuItems];
 let hovered = null;
 let stirTarget = 0;
 let lastFog = null;
@@ -944,15 +959,36 @@ renderer.domElement.addEventListener('pointerleave', () => { hovered = null; });
 renderer.domElement.addEventListener('click', (e) => {
   onMove(e.clientX, e.clientY);
   const c = pick(e.clientX, e.clientY);
-  if (!c) return;
+  if (!c) { if (focus) unfocus(); return; }
   c.flash = 1;
   stirTarget = 1;
   if (c.href) window.open(c.href, '_blank', 'noopener');
 });
 
 const hint = document.getElementById('lab-hint');
-if (isMobile) hint.textContent = 'tap an option on the floor';
+hint.textContent = isMobile ? 'tap a screen to look closer' : 'click a screen to look closer';
 const hintTimer = setTimeout(hideHint, 9000);
+
+// zooming in on a screen
+let focus = null;
+const backBtn = el('button', '', '← Back to the lab');
+backBtn.id = 'lab-back';
+backBtn.type = 'button';
+backBtn.hidden = true;
+backBtn.addEventListener('click', () => unfocus());
+document.body.append(backBtn);
+function focusOn(entry) {
+  focus = entry;
+  htmlScreens.forEach((h) => h.el.classList.toggle('focused', h === entry));
+  backBtn.hidden = false;
+  hint.classList.add('gone');
+}
+function unfocus() {
+  focus = null;
+  htmlScreens.forEach((h) => h.el.classList.remove('focused'));
+  backBtn.hidden = true;
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && focus) unfocus(); });
 function hideHint() {
   if (!hint.classList.contains('gone') && performance.now() > 4000) {
     hint.classList.add('gone');
@@ -964,6 +1000,7 @@ function hideHint() {
 const clock = new THREE.Clock();
 const tmp = new THREE.Vector3();
 const lookAt = camTarget.clone();
+const focusLook = camTarget.clone();
 let flicker = 0;
 let started = false;
 
@@ -972,13 +1009,22 @@ renderer.setAnimationLoop(() => {
   const t = clock.elapsedTime;
 
   const sway = reducedMotion ? 0 : 1;
-  tmp.set(
-    camBase.x + pointer.x * 0.3 + Math.sin(t * 0.13) * 0.08 * sway,
-    camBase.y + pointer.y * 0.12 + Math.sin(t * 0.21) * 0.03 * sway,
-    camBase.z,
-  );
+  if (focus) {
+    const sp = focus.spec;
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const dist = Math.max((sp.h / 0.8) / (2 * tanH), (sp.w / 0.88) / (2 * tanH * camera.aspect));
+    tmp.set(sp.x, sp.y, sp.z + dist);
+    focusLook.set(sp.x, sp.y, sp.z);
+  } else {
+    tmp.set(
+      camBase.x + pointer.x * 0.3 + Math.sin(t * 0.13) * 0.08 * sway,
+      camBase.y + pointer.y * 0.12 + Math.sin(t * 0.21) * 0.03 * sway,
+      camBase.z,
+    );
+    focusLook.copy(camTarget);
+  }
   camera.position.lerp(tmp, 1 - Math.pow(0.03, dt));
-  lookAt.lerp(camTarget, 1 - Math.pow(0.03, dt));
+  lookAt.lerp(focusLook, 1 - Math.pow(0.03, dt));
   camera.lookAt(lookAt);
 
   // fog
@@ -990,14 +1036,7 @@ renderer.setAnimationLoop(() => {
   for (const c of clickables) {
     c.hover += ((c === hovered ? 1 : 0) - c.hover) * (1 - Math.pow(0.001, dt));
     c.flash *= Math.pow(0.05, dt);
-    const isFloor = !!c.pad;
-    const pulse = isFloor ? 0.5 + 0.5 * Math.sin(t * 2.2 + c.group.position.x) : 0;
-    c.mesh.material.color.copy(c.base).multiplyScalar(1 + c.hover * (isFloor ? 0.9 : 0.7) + c.flash * 2 + pulse * 0.1);
-    if (isFloor) {
-      c.mesh.position.y = 0.11 + c.hover * 0.06;
-      c.pad.material.opacity = 0.25 + c.hover * 0.45 + c.flash * 0.5;
-      c.light.intensity = 0.7 + c.hover * 3 + c.flash * 5;
-    }
+    c.mesh.material.color.copy(c.base).multiplyScalar(1 + c.hover * 0.7 + c.flash * 2);
   }
 
   // small life in the scene
@@ -1038,6 +1077,7 @@ renderer.setAnimationLoop(() => {
   }
 
   composer.render();
+  cssRenderer.render(cssScene, camera);
 
   if (!started) {
     started = true;
