@@ -47,7 +47,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 container.appendChild(renderer.domElement);
 
-const FOG_COLOR = 0x0b1117;
+const FOG_COLOR = 0x2a3036;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(FOG_COLOR);
 scene.fog = new THREE.FogExp2(FOG_COLOR, 0.006);
@@ -180,10 +180,10 @@ function drawWaves(g, x, y, w, h, colors) {
 }
 
 /* ================================================================== materials */
-const mWall = new THREE.MeshStandardMaterial({ color: 0x263139, roughness: 0.7, metalness: 0.25 });
-const mPanel = new THREE.MeshStandardMaterial({ color: 0x33424c, roughness: 0.55, metalness: 0.35 });
+const mWall = new THREE.MeshStandardMaterial({ color: 0x55616a, roughness: 0.7, metalness: 0.25 });
+const mPanel = new THREE.MeshStandardMaterial({ color: 0x66727b, roughness: 0.55, metalness: 0.35 });
 const mDark = new THREE.MeshStandardMaterial({ color: 0x11171c, roughness: 0.45, metalness: 0.5 });
-const mDesk = new THREE.MeshStandardMaterial({ color: 0x2a343b, roughness: 0.4, metalness: 0.35 });
+const mDesk = new THREE.MeshStandardMaterial({ color: 0x3e4850, roughness: 0.4, metalness: 0.35 });
 const mMetal = new THREE.MeshStandardMaterial({ color: 0x55636e, roughness: 0.3, metalness: 0.85 });
 const mGlass = new THREE.MeshStandardMaterial({
   color: 0xd8f4ff, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide,
@@ -224,7 +224,7 @@ scene.add(floorTop);
 function wallPanelTex(repX, repY) {
   return canvasTex(512, 512, (g, w, h) => {
     const grd = g.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, '#3a4a55'); grd.addColorStop(1, '#2c3943');
+    grd.addColorStop(0, '#8b969e'); grd.addColorStop(1, '#78838b');
     g.fillStyle = grd; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 2500; i++) {
       g.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`;
@@ -241,7 +241,7 @@ function wallPanelTex(repX, repY) {
   }, { repeat: [repX, repY] });
 }
 const ceilTex = canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#26313a'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#7c868e'; g.fillRect(0, 0, w, h);
   g.fillStyle = '#10161b'; g.fillRect(0, 0, w, 8); g.fillRect(0, 0, 8, h);
   g.fillStyle = 'rgba(200,235,255,.08)'; g.fillRect(8, 8, w - 8, 3); g.fillRect(8, 8, 3, h - 8);
   g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 3; g.strokeRect(w * 0.18, h * 0.18, w * 0.64, h * 0.64);
@@ -263,7 +263,7 @@ neonBar(ROOM.w - 0.8, 0xbff4ff, 0.9, 0, ROOM.h - 0.18, ROOM.back + 0.23, 'x', 0.
   box(0.22, 0.16, ROOM.front - ROOM.back, mTrim, s * (ROOM.w / 2 - 0.11), ROOM.h - 0.08, (ROOM.front + ROOM.back) / 2);
   neonBar(ROOM.front - ROOM.back - 0.8, 0xbff4ff, 0.8, s * (ROOM.w / 2 - 0.23), ROOM.h - 0.18, (ROOM.front + ROOM.back) / 2, 'z', 0.02);
   // light washing each side wall
-  const wash = new THREE.PointLight(0xa9d4ff, 7, 8, 1.6);
+  const wash = new THREE.PointLight(0xe8f1f6, 6, 8, 1.6);
   wash.position.set(s * (ROOM.w / 2 - 1.2), 3.2, 0.5);
   scene.add(wash);
 });
@@ -576,29 +576,6 @@ const bubbleGeo = new THREE.SphereGeometry(1, 10, 8);
 const bubbleMat = new THREE.MeshBasicMaterial({ color: glow(0xe6fbff, 1.6), toneMapped: false });
 [-1, 1].forEach((s) => {
   const col = s < 0 ? CYAN : PURPLE;
-  const T = { x: s * 5.35, z: -3.2, r: 0.42, h: 2.9 };
-  // glowing specimen tank
-  cyl(T.r + 0.07, T.r + 0.1, 0.22, mMetal, T.x, 0.11, T.z);
-  cyl(T.r + 0.09, T.r + 0.06, 0.16, mMetal, T.x, 0.22 + T.h + 0.08, T.z);
-  mesh(new THREE.CylinderGeometry(T.r, T.r, T.h, 40, 1, true), mGlass, T.x, 0.22 + T.h / 2, T.z, scene, { cast: false });
-  mesh(new THREE.CylinderGeometry(T.r * 0.96, T.r * 0.96, T.h * 0.93, 40),
-    new THREE.MeshBasicMaterial({ color: glow(col, 0.7), transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false }),
-    T.x, 0.22 + (T.h * 0.93) / 2, T.z, scene, { cast: false, receive: false });
-  [0.95, 2.1].forEach((y) => {
-    const r = mesh(new THREE.TorusGeometry(T.r + 0.012, 0.016, 8, 48), neonMat(col, 1.8), T.x, y, T.z, scene, { cast: false });
-    r.rotation.x = Math.PI / 2;
-  });
-  cyl(0.06, 0.06, ROOM.h - (T.h + 0.38), mDark, T.x, (ROOM.h + T.h + 0.38) / 2, T.z, scene, 16);
-  for (let i = 0; i < 22; i++) {
-    const b = mesh(bubbleGeo, bubbleMat, T.x, rand(0.3, T.h), T.z, scene, { cast: false, receive: false });
-    b.scale.setScalar(rand(0.012, 0.03));
-    b.userData = { T, a: rand(0, Math.PI * 2), rr: rand(0, T.r * 0.8), sp: rand(0.25, 0.7), wob: rand(0, 6) };
-    tankBubbles.push(b);
-  }
-  const tl = new THREE.PointLight(col, 4, 5, 2);
-  tl.position.set(T.x - s * 0.8, 1.6, T.z + 0.3);
-  scene.add(tl);
-
   // low storage cabinet in the back corner, with glowing handles and glassware on top
   rbox(0.7, 0.95, 1.25, 0.04, mPanel, s * 5.6, 0.475, -1.85);
   [-2.15, -1.55].forEach((z) => neonBar(0.4, col, 1.6, s * 5.235, 0.72, z, 'z', 0.02));
@@ -743,7 +720,7 @@ const holoBeam = mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.22, 24, 1, true),
 const deskHolo = mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), new THREE.MeshBasicMaterial({ color: glow(0x7fe8ff, 2.2), wireframe: true, toneMapped: false }), 0.66, DESK2.top + 0.2, DESK2.z + 0.02, scene, { cast: false });
 
 /* ================================================================== lighting */
-scene.add(new THREE.HemisphereLight(0x9fc6d6, 0x3d4655, 1.5));
+scene.add(new THREE.HemisphereLight(0xe4edf2, 0x5a636b, 1.7));
 
 const key = new THREE.SpotLight(0xe6fbff, 28, 9, 0.55, 0.7, 1.6);
 key.position.set(RING.x, RING.y - 0.1, RING.z + 0.6);
@@ -763,8 +740,8 @@ scene.add(front);
   [CYAN, -3.0, 2.3, ROOM.back + 1.2, 4],
   [CYAN, 0, 2.2, ROOM.back + 1.3, 4],
   [0x9b7bff, 3.0, 2.3, ROOM.back + 1.2, 4],
-  [PURPLE, -5.3, 2.4, ROOM.back + 1.0, 5],
-  [PURPLE, 5.3, 2.4, ROOM.back + 1.0, 5],
+  [0xeef4f8, -5.3, 2.4, ROOM.back + 1.0, 3],
+  [0xeef4f8, 5.3, 2.4, ROOM.back + 1.0, 3],
   [CYAN, -3.0, 0.6, ROOM.back + 1.3, 2.2],
   [PURPLE, 3.0, 0.6, ROOM.back + 1.3, 2.2],
 ].forEach(([c, x, y, z, i]) => {
@@ -883,7 +860,7 @@ for (let i = 0; i < FOG_LAYERS; i++) {
   scene.add(sheet);
 }
 
-const dustCount = isMobile ? 50 : 90;
+const dustCount = 0; // no floating specks: they read as stars
 const dustPos = new Float32Array(dustCount * 3);
 for (let i = 0; i < dustCount; i++) {
   dustPos[i * 3] = rand(-5.5, 5.5);
