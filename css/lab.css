@@ -1,0 +1,58 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #070a10;
+  color: #dfe9f5;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+#lab { position: fixed; inset: 0; }
+#lab canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+
+/* Screen-reader version of the floor menu; becomes the visible page if WebGL fails */
+#lab-nav {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+body.no-webgl #lab-nav {
+  position: fixed; inset: 0; width: auto; height: auto; clip: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+}
+body.no-webgl #lab-nav h1 { font-weight: 300; letter-spacing: .3em; text-transform: uppercase; color: #7fe3ff; }
+body.no-webgl #lab-nav a {
+  color: #fff; text-decoration: none; letter-spacing: .25em; font-weight: 700;
+  border: 2px solid #4fd8ff; border-radius: 14px; padding: 12px 36px;
+  box-shadow: 0 0 18px #4fd8ff88;
+}
+
+#lab-hint {
+  position: fixed; left: 22px; bottom: 30px;
+  font-size: 12px; letter-spacing: .28em; text-transform: uppercase;
+  color: rgba(190, 225, 255, .55); pointer-events: none; white-space: nowrap;
+  transition: opacity 1.6s ease;
+}
+#lab-hint.gone { opacity: 0; }
+
+#lab-curtain {
+  position: fixed; inset: 0; background: #000; pointer-events: none;
+  transition: opacity 2s ease;
+}
+#lab-curtain.up { opacity: 0; }
+
+#corner-links {
+  position: fixed; right: 18px; bottom: 18px; z-index: 9999;
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end;
+  max-width: calc(100% - 36px);
+}
+.corner-link {
+  padding: 11px 17px; border-radius: 999px; background: #111827cc; color: #fff;
+  border: 1px solid; text-decoration: none; font: 600 14px Arial, sans-serif;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3); backdrop-filter: blur(6px);
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  #lab-hint { font-size: 10px; letter-spacing: .18em; left: 50%; bottom: auto; top: 16px; transform: translateX(-50%); }
+  #corner-links { right: 10px; bottom: 10px; gap: 6px; }
+  .corner-link, #bulb-launcher { padding: 8px 12px !important; font-size: 12px !important; }
+}

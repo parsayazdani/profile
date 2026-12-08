@@ -1,22 +1,42 @@
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>PARSA.COM</title>
-    <link rel="stylesheet" href="css/bootstrap.min.css" />
-    <link rel="stylesheet" href="css/font-awesome.min.css" />
-    <link rel="stylesheet" href="css/animate.min.css" />
-    <link rel="stylesheet" href="css/owl.carousel.min.css" />
-    <link rel="stylesheet" href="css/lightbox.min.css" />
-    <link rel="stylesheet" href="css/styles.css" />
+    <meta name="description" content="Parsa Yazdani — the lab." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;1,600&display=swap" />
+    <link rel="stylesheet" href="css/lab.css?v=3" />
     <link rel="stylesheet" href="css/bulb-game.css?v=5" />
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+    </script>
 </head>
-<body >
-    <div style="position:fixed;right:18px;bottom:18px;z-index:9999;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 36px);">
+<body>
+    <!-- 3D lab scene renders here -->
+    <div id="lab" aria-hidden="true"></div>
+
+    <!-- Accessible / no-WebGL version of the floor menu -->
+    <nav id="lab-nav" aria-label="Main">
+        <h1>Parsa Yazdani</h1>
+        <a href="https://github.com/parsayazdani" target="_blank" rel="noopener">Projects</a>
+        <a href="#" aria-disabled="true" onclick="return false">Contact</a>
+    </nav>
+
+    <div id="lab-hint">move through the fog · pick an option on the floor</div>
+    <div id="lab-curtain"></div>
+
+    <div id="corner-links">
         <button id="bulb-launcher" type="button" aria-label="Open lightbulb game">💡 Play</button>
-        <a href="privacy-policy.html" style="padding:11px 17px;border-radius:999px;background:#111827;color:#ffffff;border:1px solid #78a7ff;text-decoration:none;font:600 14px Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);">Way Point Privacy Policy</a>
-        <a href="delete-account.html" style="padding:11px 17px;border-radius:999px;background:#111827;color:#ffffff;border:1px solid #ffcf70;text-decoration:none;font:600 14px Arial,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);">Delete Way Point Account</a>
+        <a class="corner-link" href="privacy-policy.html" style="border-color:#78a7ff">Way Point Privacy Policy</a>
+        <a class="corner-link" href="delete-account.html" style="border-color:#ffcf70">Delete Way Point Account</a>
     </div>
 
     <div id="bulb-overlay" role="dialog" aria-modal="true" aria-label="Lightbulb movement prototype">
@@ -25,62 +45,7 @@
       <div id="bulb-help">WASD / arrow keys to move · Esc to close</div>
     </div>
 
-    <div id="main-thing" class="w-75 h-75 bg-light">
-        <div id="y-part"></div>
-        <div class="carousel slide" data-ride="carousel" id="carousel">
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <img id="pic" src="images/1000001164.jpg">
-                    <div id="information" class="bg-dark"><h1 class="text-light"> parsa yazdani</h1></div>
-                </div>
-                <div class="carousel-item">
-                    <img id="pic" src="images/1000007866.jpg">
-                    <div id="information" class="bg-dark"><h1 class="text-light"> ariya yazdani</h1></div>
-                </div>
-            </div>
-        </div>
-        <div id="w-part">
-            <header class="notphone">
-                <a class="hover-p" id="web-butt">pro web developing</a>
-                <a class="hover-p" id="video-butt">pro video editing</a>
-                <a class="hover-p" id="photo-butt">pro photo editing</a>
-            </header>
-            <header class="phone">
-                <h6 class="active hover-p" id="web-butt-ph">web dev</h6>
-                <h6 class="hover-p" id="video-butt-ph">vid edit</h6>
-                <h6 class="hover-p" id="photo-butt-ph">photo edit</h6>
-            </header>
-            <div id="pwb">
-                <div id="web">
-                  <div id="info">I offer professional web development services using a wide range of technologies including HTML, CSS, JavaScript, React, PHP, Python, Java, WordPress, and Wix. Whether it’s a personal site, business page, or custom-coded project, I build responsive, user-friendly, and visually impressive websites tailored to your exact needs. Let’s bring your ideas to life — clean, fast, and powerful</div>
-                  <div id="letstart"><input id="input1" placeholder="enter your name" class="input"><button id="button1" class="btn btn-light"><p>start</p></button></div>
-                  <div id="example">wanna see my work?</div>
-                </div>
-                <div id="video">
-                  <div id="info" class="text-light fs-2">I provide professional video editing services to bring your vision to life, from promotional content to personal projects and cinematic creations. With seamless transitions, expert color grading, and precise sound design, I ensure every detail meets your goals. Prices start at $300, varying by project scope. Let’s create something amazing!</div>
-                  <div id="letstart"><input id="input1" placeholder="enter your name" class="input"><button id="button1" class="btn btn-light"><p class="notphone">start</p></button></div>
-                  <div id="example">wanna see my work?</div>
-                </div>
-                <div id="photo">
-                  <div id="info" class="text-light fs-2">I provide professional photo editing services to make every image polished, striking, and tailored to your needs. From color correction to advanced retouching, I deliver exceptional results for personal memories, portfolios, or marketing materials. Prices start at $100, varying by project complexity. Let’s enhance your photos!</div>
-                  <div id="letstart"><input id="input1" placeholder="enter your name" class="input"><button id="button1" class="btn btn-light"><p class="notphone">start</p></button></div>
-                  <div id="example">wanna see my work?</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/jquery-3.3.1.min.js"></script>
-    <script src="js/popper.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/owl.carousel.min.js"></script>
-    <script src="js/wow.min.js"></script>
-    <script src="js/lightbox.min.js"></script>
-    <script src="js/smooth-scroll.min.js"></script>
-    <script src="js/isotope.pkgd.min.js"></script>
-    <script src="js/waypoints.min.js"></script>
-    <script src="js/counterup.min.js"></script>
-    <script src="js/scripts.js"></script>
+    <script type="module" src="js/lab.js?v=11"></script>
     <script src="js/bulb-game.js?v=5"></script>
 </body>
 </html>
