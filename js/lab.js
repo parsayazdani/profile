@@ -1,9 +1,5 @@
 // Parsa's Lab: 3D homepage scene (Three.js), modelled on the "Futuristic Neon Lab Homepage" reference.
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 
@@ -39,11 +35,13 @@ try {
   document.getElementById('lab-curtain').classList.add('up');
   throw err;
 }
-const DPR = Math.min(devicePixelRatio, isMobile ? 1.5 : 2);
+let DPR = Math.min(devicePixelRatio, isMobile ? 1.25 : 1.5);
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 container.appendChild(renderer.domElement);
@@ -57,11 +55,6 @@ const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 80
 const camBase = new THREE.Vector3(0, 1.1, 7.1);
 const camTarget = new THREE.Vector3(0, 1.1, 0);
 
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.22, 0.05, 0.97);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
 
 // Real HTML (crisp text, scrolling, links) placed on the wall screens
 const cssScene = new THREE.Scene();
@@ -202,14 +195,23 @@ const ROOM = { w: 12, back: -4, front: 9, h: 4.4 };
 
 // Glossy tile floor = a real mirror underneath a semi-transparent tiled surface.
 const floorMirror = new Reflector(new THREE.PlaneGeometry(ROOM.w, ROOM.front - ROOM.back), {
-  textureWidth: Math.round(innerWidth * DPR * (isMobile ? 0.4 : 0.6)),
-  textureHeight: Math.round(innerHeight * DPR * (isMobile ? 0.4 : 0.6)),
+  textureWidth: Math.round(innerWidth * DPR * (isMobile ? 0.25 : 0.4)),
+  textureHeight: Math.round(innerHeight * DPR * (isMobile ? 0.25 : 0.4)),
   color: 0x5c6670,
   clipBias: 0.003,
 });
 floorMirror.rotation.x = -Math.PI / 2;
 floorMirror.position.set(0, 0, (ROOM.front + ROOM.back) / 2);
 scene.add(floorMirror);
+// the mirror re-draws the room each frame; skip the (expensive, barely visible) fog in that pass
+{
+  const drawMirror = floorMirror.onBeforeRender;
+  floorMirror.onBeforeRender = function (...args) {
+    fogSheets.forEach((f) => { f.visible = false; });
+    drawMirror.apply(this, args);
+    fogSheets.forEach((f) => { f.visible = true; });
+  };
+}
 
 const tileTex = canvasTex(512, 512, (g, w, h) => {
   g.fillStyle = '#c9d2d9'; g.fillRect(0, 0, w, h);
@@ -749,6 +751,7 @@ new THREE.TextureLoader().load(CONFIG.photo, (tex) => {
   const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xd6e7ee }), SEAT.x, DESK2.top - 0.03 + H / 2, SEAT.z + 0.33, scene, { receive: false });
   photo.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   scene.remove(person);
+  renderer.shadowMap.needsUpdate = true;
 }, undefined, () => {});
 
 /* ================================================================== front desk (hides the lower body) */
@@ -793,10 +796,6 @@ scene.add(front);
   [CYAN, -3.0, 2.3, ROOM.back + 1.2, 4],
   [CYAN, 0, 2.2, ROOM.back + 1.3, 4],
   [0x9b7bff, 3.0, 2.3, ROOM.back + 1.2, 4],
-  [0xeef4f8, -5.3, 2.4, ROOM.back + 1.0, 3],
-  [0xeef4f8, 5.3, 2.4, ROOM.back + 1.0, 3],
-  [CYAN, -3.0, 0.6, ROOM.back + 1.3, 2.2],
-  [PURPLE, 3.0, 0.6, ROOM.back + 1.3, 2.2],
 ].forEach(([c, x, y, z, i]) => {
   const l = new THREE.PointLight(c, i, 6, 2);
   l.position.set(x, y, z);
@@ -825,7 +824,7 @@ const fogFrag = /* glsl */`
   float fbm(vec2 p) {
     float v = 0.0, a = 0.5;
     mat2 r = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 5; i++) { v += a * noise(p); p = r * p * 2.03; a *= 0.5; }
+    for (int i = 0; i < 4; i++) { v += a * noise(p); p = r * p * 2.03; a *= 0.5; }
     return v;
   }
   void main() {
@@ -849,14 +848,17 @@ const fogFrag = /* glsl */`
     mask *= 1.0 - smoothstep(4.5, 8.5, vWorld.z); // nothing right in front of the camera
     dens *= mask * (1.0 - swirl * 0.5);
     gl_FragColor = vec4(uColor, dens * uOpacity);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
   }`;
-const FOG_LAYERS = isMobile ? 7 : 12;
+const FOG_LAYERS = isMobile ? 4 : 6;
+const fogSheets = [];
 for (let i = 0; i < FOG_LAYERS; i++) {
   const f = i / (FOG_LAYERS - 1);
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       ...fogShared,
-      uOpacity: { value: THREE.MathUtils.lerp(0.34, 0.07, f) },
+      uOpacity: { value: THREE.MathUtils.lerp(0.5, 0.12, f) },
       uSeed: { value: i * 3.17 },
       uColor: { value: new THREE.Color(0xb7c3d6).lerp(new THREE.Color(0x9a8fc4), f * 0.6) },
     },
@@ -871,6 +873,7 @@ for (let i = 0; i < FOG_LAYERS; i++) {
   sheet.position.set(0, 0.02 + f * 0.38, (ROOM.front + ROOM.back) / 2);
   sheet.renderOrder = 5 + i;
   scene.add(sheet);
+  fogSheets.push(sheet);
 }
 
 const dustCount = 0; // no floating specks: they read as stars
@@ -904,10 +907,8 @@ function layout() {
   floorTop.material.opacity = a < 0.8 ? 0.95 : 0.88; // softer mirror on tall phone screens
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
-  composer.setSize(innerWidth, innerHeight);
   cssRenderer.setSize(innerWidth, innerHeight);
-  bloom.setSize(innerWidth, innerHeight);
-  const k = DPR * (isMobile ? 0.4 : 0.6);
+  const k = DPR * (isMobile ? 0.25 : 0.4);
   floorMirror.getRenderTarget().setSize(Math.round(innerWidth * k), Math.round(innerHeight * k));
 }
 layout();
@@ -993,6 +994,20 @@ const tmp = new THREE.Vector3();
 const lookAt = camTarget.clone();
 const focusLook = camTarget.clone();
 let flicker = 0;
+// automatic quality: if the first seconds run slowly, drop the render resolution
+const perf = { frames: 0, time: 0, checks: 0 };
+function adaptQuality(dt) {
+  if (perf.checks >= 2) return;
+  perf.frames++; perf.time += dt;
+  if (perf.time < 2.5) return;
+  const fps = perf.frames / perf.time;
+  perf.frames = 0; perf.time = 0; perf.checks++;
+  if (fps < 45 && DPR > 0.75) {
+    DPR = Math.max(0.75, DPR - 0.35);
+    renderer.setPixelRatio(DPR);
+    layout();
+  }
+}
 let started = false;
 
 renderer.setAnimationLoop(() => {
@@ -1067,7 +1082,8 @@ renderer.setAnimationLoop(() => {
     signMat.color.copy(signBase);
   }
 
-  composer.render();
+  adaptQuality(dt);
+  renderer.render(scene, camera);
   cssRenderer.render(cssScene, camera);
 
   if (!started) {
