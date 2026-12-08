@@ -10,7 +10,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const CONFIG = {
   // Drop a cut-out PNG (transparent background) of you sitting here and it replaces the placeholder person.
   photo: 'images/me-sitting.png',
-  photoHeight: 1.3, // floor to top of hair, in metres
+  photoHeight: 1.42, // floor to top of hair, in metres
   name: 'PARSA YAZDANI',
   github: 'https://github.com/parsayazdani',
 };
