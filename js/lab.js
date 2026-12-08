@@ -10,7 +10,8 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const CONFIG = {
   // Drop a cut-out PNG (transparent background) of you sitting here and it replaces the placeholder person.
   photo: 'images/me-sitting.png',
-  photoHeight: 1.42, // floor to top of hair, in metres
+  photoHeight: 1.75, // full-photo height in metres (only the top part shows above the desk)
+  photoShowTop: 0.43, // show only the top part of the photo (head to chest); the desk hides the rest
   name: 'PARSA YAZDANI',
   github: 'https://github.com/parsayazdani',
 };
@@ -659,11 +660,35 @@ scene.add(person);
 new THREE.TextureLoader().load(CONFIG.photo, (tex) => {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const H = CONFIG.photoHeight, W = H * (tex.image.width / tex.image.height);
-  const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xd6e7ee }), SEAT.x, H / 2, SEAT.z + 0.42, scene, { receive: false });
+  const frac = CONFIG.photoShowTop;
+  const W = CONFIG.photoHeight * (tex.image.width / tex.image.height), H = CONFIG.photoHeight * frac;
+  tex.repeat.set(1, frac);
+  tex.offset.set(0, 1 - frac);
+  const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xd6e7ee }), SEAT.x, DESK2.top - 0.05 + H / 2, SEAT.z + 0.15, scene, { receive: false });
   photo.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   scene.remove(person);
 }, undefined, () => {});
+
+/* ================================================================== front desk (hides the lower body) */
+const DESK2 = { z: SEAT.z + 0.72, top: 0.76, w: 1.7, d: 0.7 };
+rbox(DESK2.w, 0.06, DESK2.d, 0.03, mDesk, 0, DESK2.top, DESK2.z);                                   // top
+rbox(DESK2.w - 0.1, DESK2.top - 0.04, 0.05, 0.03, mPanel, 0, (DESK2.top - 0.04) / 2, DESK2.z + DESK2.d / 2 - 0.06); // front panel
+[-1, 1].forEach((s) => rbox(0.06, DESK2.top - 0.03, DESK2.d - 0.08, 0.03, mDark, s * (DESK2.w / 2 - 0.06), (DESK2.top - 0.03) / 2, DESK2.z)); // sides
+neonBar(DESK2.w - 0.08, CYAN, 2.2, 0, DESK2.top - 0.035, DESK2.z + DESK2.d / 2 + 0.005, 'x', 0.022); // glowing front edge
+neonBar(DESK2.w - 0.5, PURPLE, 1.6, 0, 0.08, DESK2.z + DESK2.d / 2 - 0.03, 'x', 0.02);              // floor-level strip
+// panel detail: two thin seams and a small emblem
+[-0.45, 0.45].forEach((x) => box(0.012, DESK2.top - 0.2, 0.005, mDark, x, DESK2.top / 2, DESK2.z + DESK2.d / 2 - 0.03));
+const emblem = mesh(new THREE.RingGeometry(0.07, 0.085, 48), neonMat(CYAN, 1.8), 0, 0.42, DESK2.z + DESK2.d / 2 - 0.03, scene, { cast: false, receive: false });
+// on the desk: keyboard, mug, hologram projector
+rbox(0.56, 0.02, 0.18, 0.01, mDark, -0.05, DESK2.top + 0.04, DESK2.z + 0.12);
+mesh(new THREE.PlaneGeometry(0.5, 0.13), new THREE.MeshBasicMaterial({ color: glow(CYAN, 0.35), transparent: true, opacity: 0.6, toneMapped: false }), -0.05, DESK2.top + 0.052, DESK2.z + 0.12, scene, { cast: false, receive: false }).rotation.x = -Math.PI / 2;
+const mMug = new THREE.MeshStandardMaterial({ color: 0xe9eef1, roughness: 0.4 });
+cyl(0.045, 0.04, 0.1, mMug, -0.66, DESK2.top + 0.08, DESK2.z + 0.05);
+mesh(new THREE.TorusGeometry(0.028, 0.008, 8, 20), mMug, -0.62, DESK2.top + 0.08, DESK2.z + 0.05);
+cyl(0.09, 0.11, 0.03, mDark, 0.66, DESK2.top + 0.045, DESK2.z + 0.02);
+mesh(new THREE.RingGeometry(0.05, 0.07, 40), neonMat(CYAN, 2.4), 0.66, DESK2.top + 0.062, DESK2.z + 0.02, scene, { cast: false, receive: false }).rotation.x = -Math.PI / 2;
+const holoBeam = mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.22, 24, 1, true), new THREE.MeshBasicMaterial({ color: glow(CYAN, 0.6), transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }), 0.66, DESK2.top + 0.17, DESK2.z + 0.02, scene, { cast: false, receive: false });
+const deskHolo = mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), new THREE.MeshBasicMaterial({ color: glow(0x7fe8ff, 2.2), wireframe: true, toneMapped: false }), 0.66, DESK2.top + 0.2, DESK2.z + 0.02, scene, { cast: false });
 
 /* ================================================================== lighting */
 scene.add(new THREE.HemisphereLight(0x9fc6d6, 0x3d4655, 1.5));
@@ -953,6 +978,9 @@ renderer.setAnimationLoop(() => {
   orbWire.rotation.y += dt * 0.5;
   cubeWire.rotation.y += dt * 0.6;
   cubeWire.rotation.x += dt * 0.25;
+  deskHolo.rotation.y += dt * 0.9;
+  deskHolo.rotation.x += dt * 0.35;
+  deskHolo.position.y = DESK2.top + 0.2 + Math.sin(t * 1.5) * 0.012;
   ring.material.color.copy(glow(CYAN, 2.0 + Math.sin(t * 1.2) * 0.15));
 
   const arr = dustGeo.attributes.position.array;
