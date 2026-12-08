@@ -10,7 +10,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const CONFIG = {
   // Drop a cut-out PNG (transparent background) of you sitting here and it replaces the placeholder person.
   photo: 'images/me-sitting.png',
-  photoHeight: 1.45,
+  photoHeight: 1.3, // floor to top of hair, in metres
   name: 'PARSA YAZDANI',
   github: 'https://github.com/parsayazdani',
 };
@@ -660,7 +660,7 @@ new THREE.TextureLoader().load(CONFIG.photo, (tex) => {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const H = CONFIG.photoHeight, W = H * (tex.image.width / tex.image.height);
-  const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xe2eaf0 }), SEAT.x, H / 2 + 0.05, SEAT.z + 0.15, scene, { receive: false });
+  const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xd6e7ee }), SEAT.x, H / 2, SEAT.z + 0.42, scene, { receive: false });
   photo.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   scene.remove(person);
 }, undefined, () => {});
