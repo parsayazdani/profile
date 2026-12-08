@@ -10,8 +10,8 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const CONFIG = {
   // Drop a cut-out PNG (transparent background) of you sitting here and it replaces the placeholder person.
   photo: 'images/me-sitting.png',
-  photoHeight: 1.75, // full-photo height in metres (only the top part shows above the desk)
-  photoShowTop: 0.43, // show only the top part of the photo (head to chest); the desk hides the rest
+  photoHeight: 0.66, // photo height in metres: top of hair down to forearms resting on the desk
+  photoShowTop: 1, // fraction of the photo (from the top) to show above the desk
   name: 'PARSA YAZDANI',
   github: 'https://github.com/parsayazdani',
 };
@@ -664,7 +664,7 @@ new THREE.TextureLoader().load(CONFIG.photo, (tex) => {
   const W = CONFIG.photoHeight * (tex.image.width / tex.image.height), H = CONFIG.photoHeight * frac;
   tex.repeat.set(1, frac);
   tex.offset.set(0, 1 - frac);
-  const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xd6e7ee }), SEAT.x, DESK2.top - 0.05 + H / 2, SEAT.z + 0.15, scene, { receive: false });
+  const photo = mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, color: 0xd6e7ee }), SEAT.x, DESK2.top - 0.03 + H / 2, SEAT.z + 0.33, scene, { receive: false });
   photo.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
   scene.remove(person);
 }, undefined, () => {});
